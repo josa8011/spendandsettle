@@ -15,6 +15,10 @@ import android.util.Log;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
+import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 public class SpendwiseNotificationListener extends NotificationListenerService {
 
 
@@ -31,8 +35,8 @@ public class SpendwiseNotificationListener extends NotificationListenerService {
     }
 
     private void createNotificationChannel() {
-        CharSequence name = "Example Channel";
-        String description = "Channel for example notifications";
+        CharSequence name = "Exempelkanal";
+        String description = "Kanal för exempelnotifikationer";
         int importance = NotificationManager.IMPORTANCE_DEFAULT;
         NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
         channel.setDescription(description);
@@ -112,33 +116,56 @@ public class SpendwiseNotificationListener extends NotificationListenerService {
     }
 
     private void performActionForTargetNotification(String title, String text) {
-        // Implement your reaction logic here
         Log.d(TAG, "Performing action for notification: " + title);
+        saveToDatabase(title, text);
+        showListNotification(text);
+    }
 
-        showNotification(text);
+    private void saveToDatabase(String title, String text) {
+        Float amount = parseAmount(text);
+
+        SavedNotification n = new SavedNotification();
+        n.title = title;
+        n.text = extractMerchant(text);
+        n.parsedAmount = amount != null ? String.valueOf((int) Math.ceil(amount)) : null;
+        n.timestamp = System.currentTimeMillis();
+        n.isSent = false;
+
+        Executors.newSingleThreadExecutor().execute(() ->
+                AppDatabase.getInstance(this).notificationDao().insert(n));
+    }
+
+    private String extractMerchant(String text) {
+        int idx = text.indexOf(" hos ");
+        return idx >= 0 ? text.substring(idx + 5).trim() : text;
+    }
+
+    private Float parseAmount(String text) {
+        Matcher matcher = Pattern.compile("(\\d[\\d\\s]*,\\d{2})\\s*kr").matcher(text);
+        if (matcher.find()) {
+            try {
+                return Float.valueOf(matcher.group(1).replace(" ", "").replace(",", "."));
+            } catch (Exception ignored) {}
+        }
+        return null;
     }
 
     @SuppressLint("MissingPermission")
-    private void showNotification(String text) {
-        // Create an intent for the activity you want to open in the notification
-        Intent intent = new Intent(this, NotificationActivity.class);
-        intent.putExtra(NotificationActivity.EXTRA_NOTIFICATION_TEXT, text);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+    private void showListNotification(String text) {
+        int notificationId = (int) (Math.random() * Integer.MAX_VALUE);
+        Intent intent = new Intent(this, NotificationListActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, notificationId, intent, PendingIntent.FLAG_IMMUTABLE);
 
-        // Build the notification
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle("SpendAndSettle")
                 .setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                // Set the intent that will fire when the user taps the notification
                 .setContentIntent(pendingIntent)
                 .setAutoCancel(true);
 
-        // Show the notification
-        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
-        notificationManager.notify((int)(Math.random() * Integer.MAX_VALUE), builder.build());
+        NotificationManagerCompat.from(this).notify(notificationId, builder.build());
     }
 
     @Override

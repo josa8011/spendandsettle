@@ -22,6 +22,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 
+
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MainActivity";
@@ -58,14 +59,19 @@ public class MainActivity extends AppCompatActivity {
         // Set a click listener for the button
         notifyButton.setOnClickListener(v -> showNotification());
 
-        ImageButton settingsButton = findViewById(R.id.settings_button);
+        Button listButton = findViewById(R.id.list_button);
+        listButton.setOnClickListener(v ->
+                startActivity(new Intent(this, NotificationListActivity.class)));
+
+
+ImageButton settingsButton = findViewById(R.id.settings_button);
         settingsButton.setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
     }
 
     private void createNotificationChannel() {
-        CharSequence name = "Example Channel";
-        String description = "Channel for example notifications";
+        CharSequence name = "Exempelkanal";
+        String description = "Kanal för exempelnotifikationer";
         int importance = NotificationManager.IMPORTANCE_DEFAULT;
         NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
         channel.setDescription(description);
@@ -85,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
         // Build the notification
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Example Notification")
+                .setContentTitle("Exempelnotifikation")
                 .setContentText("1 310,00 kr hos Tv211003 Folktandvården")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 // Set the intent that will fire when the user taps the notification
@@ -106,12 +112,12 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateStatus() {
         if (isNotificationServiceEnabled()) {
-            statusTextView.setText("Notification access: Enabled\nThe service is now monitoring notifications");
+            statusTextView.setText("Notifikationsåtkomst: Aktiverad\nTjänsten övervakar nu notifikationer");
 
             // Toggle the service to ensure it's properly connected
             toggleNotificationListenerService();
         } else {
-            statusTextView.setText("Notification access: Disabled\nPlease enable access below");
+            statusTextView.setText("Notifikationsåtkomst: Inaktiverad\nAktivera åtkomst nedan");
         }
     }
 

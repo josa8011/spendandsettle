@@ -120,15 +120,15 @@ public class NotificationActivity extends AppCompatActivity {
         passwordInput.setHint("Password for " + prefs().getString("email", ""));
 
         new AlertDialog.Builder(this)
-                .setTitle("Sign in")
+                .setTitle("Logga in")
                 .setView(passwordInput)
-                .setPositiveButton("Sign in", (dialog, which) -> {
+                .setPositiveButton("Logga in", (dialog, which) -> {
                     String password = passwordInput.getText().toString();
                     if (!password.isEmpty()) {
                         prefs().edit().putString("password", password).apply();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("Avbryt", null)
                 .show();
     }
 
@@ -184,7 +184,7 @@ public class NotificationActivity extends AppCompatActivity {
                     @Override
                     public void onError(GetCredentialException e) {
                         Log.e("NotificationActivity", "Sign-in failed: " + e.getLocalizedMessage());
-                        runOnUiThread(() -> Toast.makeText(NotificationActivity.this, "Sign-in failed", Toast.LENGTH_SHORT).show());
+                        runOnUiThread(() -> Toast.makeText(NotificationActivity.this, "Inloggning misslyckades", Toast.LENGTH_SHORT).show());
                     }
                 });
     }
@@ -214,11 +214,11 @@ public class NotificationActivity extends AppCompatActivity {
                 if (json.has("refreshToken")) {
                     prefs().edit().putString("refresh_token", json.getString("refreshToken")).apply();
                     Log.d("NotificationActivity", "Google sign-in successful");
-                    runOnUiThread(() -> Toast.makeText(this, "Signed in", Toast.LENGTH_SHORT).show());
+                    runOnUiThread(() -> Toast.makeText(this, "Inloggad", Toast.LENGTH_SHORT).show());
                 } else {
                     String error = json.has("error") ? json.getJSONObject("error").optString("message") : response;
                     Log.e("NotificationActivity", "Google exchange failed: " + error);
-                    runOnUiThread(() -> Toast.makeText(this, "Sign-in failed: " + error, Toast.LENGTH_LONG).show());
+                    runOnUiThread(() -> Toast.makeText(this, "Inloggning misslyckades: " + error, Toast.LENGTH_LONG).show());
                 }
             } catch (Exception e) {
                 Log.e("NotificationActivity", "Exchange error: " + e.getMessage());
@@ -251,7 +251,7 @@ public class NotificationActivity extends AppCompatActivity {
     private void submitInput() {
         String input = numberInput.getText().toString();
         if (input.isEmpty()) {
-            Toast.makeText(this, "Please enter a number", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Ange ett belopp", Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -261,7 +261,7 @@ public class NotificationActivity extends AppCompatActivity {
                 return;
             }
         } catch (Exception e) {
-            Toast.makeText(this, "Invalid formula", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Ogiltigt uttryck", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -278,6 +278,7 @@ public class NotificationActivity extends AppCompatActivity {
                         .setInputData(inputData)
                         .build());
 
+        setResult(RESULT_OK);
         finish();
     }
 }

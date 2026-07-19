@@ -15,7 +15,7 @@
             android:id="@+id/status_text_view"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Checking notification access..."
+            android:text="Kontrollerar notifikationsåtkomst..."
             android:textSize="18sp"
             android:layout_marginBottom="24dp"/>
 
@@ -23,13 +23,19 @@
             android:id="@+id/permission_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Enable Notification Access" />
+            android:text="Aktivera notifikationsåtkomst" />
 
         <Button
             android:id="@+id/notify_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Trigger notification" />
+            android:text="Skicka testnotifikation" />
+
+        <Button
+            android:id="@+id/list_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Visa sparade kvitton" />
 
     </LinearLayout>
 
@@ -43,6 +49,6 @@
         android:background="@drawable/circle_button_bg"
         android:padding="12dp"
         android:elevation="4dp"
-        android:contentDescription="Settings" />
+        android:contentDescription="Inställningar" />
 
 </FrameLayout>

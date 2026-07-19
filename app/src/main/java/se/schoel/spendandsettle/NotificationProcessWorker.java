@@ -29,6 +29,7 @@ public class NotificationProcessWorker extends Worker {
     private static final String TAG = "NotificationWorker";
     public static final String KEY_AMOUNT = "amount";
     public static final String KEY_PURPOSE = "purpose";
+    public static final String KEY_DATE_TIME = "dateTime";
     private static final String CHANNEL_ID = "transaction_errors";
     private static final int NOTIFICATION_ID = 1001;
 
@@ -120,18 +121,33 @@ public class NotificationProcessWorker extends Worker {
                 return Result.failure();
             }
 
+            // Fetch all group members
+            JSONObject membersData = httpGet(baseUrl + "/members/" + groupId + ".json?auth=" + idToken);
+            JSONArray forWhomArray = new JSONArray();
+            if (membersData != null) {
+                Iterator<String> memberIds = membersData.keys();
+                while (memberIds.hasNext()) {
+                    JSONObject entry = new JSONObject();
+                    entry.put("memberId", memberIds.next());
+                    entry.put("weight", "1");
+                    forWhomArray.put(entry);
+                }
+            }
+            if (forWhomArray.length() == 0) {
+                JSONObject entry = new JSONObject();
+                entry.put("memberId", memberId);
+                entry.put("weight", "1");
+                forWhomArray.put(entry);
+            }
+
             // Build transaction
             JSONObject whoPaidEntry = new JSONObject();
             whoPaidEntry.put("memberId", memberId);
             whoPaidEntry.put("weight", "1");
 
-            JSONObject forWhomEntry = new JSONObject();
-            forWhomEntry.put("memberId", memberId);
-            forWhomEntry.put("weight", "1");
-
             JSONObject item = new JSONObject();
             item.put("amount", amount);
-            item.put("forWhom", new JSONArray().put(forWhomEntry));
+            item.put("forWhom", forWhomArray);
 
             JSONObject exchangeRates = new JSONObject();
             exchangeRates.put("SEK", "1");
@@ -139,7 +155,7 @@ public class NotificationProcessWorker extends Worker {
             JSONObject transaction = new JSONObject();
             transaction.put("type", "expense");
             transaction.put("currencyCode", "SEK");
-            transaction.put("dateTime", System.currentTimeMillis());
+            transaction.put("dateTime", getInputData().getLong(KEY_DATE_TIME, System.currentTimeMillis()));
             transaction.put("purpose", purpose);
             transaction.put("whoPaid", new JSONArray().put(whoPaidEntry));
             transaction.put("items", new JSONArray().put(item));

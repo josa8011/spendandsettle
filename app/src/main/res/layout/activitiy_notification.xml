@@ -20,7 +20,7 @@
         android:layout_height="48dp"
         android:hint="Hur mycket till SettleUp?"
         android:inputType="phone"
-        android:digits="0123456789+-*/()"
+        android:digits="0123456789+-*/()."
         android:focusable="true"
         android:focusableInTouchMode="true" />
 

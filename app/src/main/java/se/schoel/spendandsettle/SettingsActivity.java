@@ -52,7 +52,7 @@ public class SettingsActivity extends AppCompatActivity {
         saveButton.setOnClickListener(v -> {
             String email = emailInput.getText().toString().trim();
             if (email.isEmpty()) {
-                Toast.makeText(this, "Email cannot be empty", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "E-post kan inte vara tomt", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -73,7 +73,7 @@ public class SettingsActivity extends AppCompatActivity {
             }
 
             editor.apply();
-            Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Sparat", Toast.LENGTH_SHORT).show();
             finish();
         });
     }

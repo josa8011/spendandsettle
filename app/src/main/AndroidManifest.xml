@@ -42,7 +42,15 @@
             </intent-filter>
         </activity>
         <activity android:name=".NotificationActivity" />
+        <activity
+            android:name=".AddNotificationActivity"
+            android:theme="@style/SpendAndSettleTheme.NoActionBar" />
         <activity android:name=".SettingsActivity" />
+        <activity
+            android:name=".NotificationListActivity"
+            android:label="Sparade kvitton"
+            android:launchMode="singleTop"
+            android:theme="@style/SpendAndSettleTheme.NoActionBar" />
 
         <receiver
             android:name=".RetryReceiver"
